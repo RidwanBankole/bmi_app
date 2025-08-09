@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Predictor</title>
+    <style>
+        /* General body styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        /* Main container for the app */
+        .container {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        /* Heading styling */
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        /* Input group styling */
+        .input-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            box-sizing: border-box;
+            border: 2px solid #ddd;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Button styling */
+        button {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            background-color: #3498db;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button:active {
+            transform: scale(0.99);
+        }
+
+        /* Result display area */
+        #result {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #ecf0f1;
+            min-height: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            word-wrap: break-word;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            button {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>BMI Predictor</h1>
+        <div class="input-group">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" placeholder="e.g., 175" required>
+        </div>
+        <div class="input-group">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" placeholder="e.g., 70" required>
+        </div>
+        <button id="predictButton">Get BMI</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Get references to HTML elements
+        const heightInput = document.getElementById('height');
+        const weightInput = document.getElementById('weight');
+        const predictButton = document.getElementById('predictButton');
+        const resultDiv = document.getElementById('result');
+
+        // Function to handle the prediction request
+        async function getPrediction() {
+            // Clear previous results and show a loading message
+            resultDiv.textContent = 'Predicting...';
+
+            // Get values from input fields
+            const height = heightInput.value;
+            const weight = weightInput.value;
+
+            // Simple validation
+            if (!height || !weight) {
+                resultDiv.textContent = 'Please enter both height and weight.';
+                return;
+            }
+
+            // API endpoint URL
+            const apiUrl = 'http://127.0.0.1:5000/predict_bmi';
+
+            try {
+                // Make the POST request to the Flask API
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ height: height, weight: weight }),
+                });
+
+                // Check if the response was successful
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                // Parse the JSON response
+                const data = await response.json();
+
+                // Display the result or error message
+                if (data["Predicted BMI"]) {
+                    resultDiv.textContent = `Predicted BMI: ${data["Predicted BMI"]}`;
+                } else if (data["error"]) {
+                    resultDiv.textContent = `Error: ${data["error"]}`;
+                } else if (data["Wrong Data Type"]) {
+                    resultDiv.textContent = `Error: ${data["Wrong Data Type"]}`;
+                } else {
+                    resultDiv.textContent = 'An unexpected error occurred.';
+                }
+
+            } catch (error) {
+                // Handle any network or parsing errors
+                console.error('Fetch error:', error);
+                resultDiv.textContent = 'Failed to connect to the server. Please check your Flask app.';
+            }
+        }
+
+        // Add event listener to the button
+        predictButton.addEventListener('click', getPrediction);
+    </script>
+
+</body>
+</html>
