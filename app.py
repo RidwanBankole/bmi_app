@@ -53,4 +53,5 @@ def predict_bmi():
 
 
 if __name__ == '__main__':
-    app.run(debug=True) # Set debug=False for production
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port debug=False) # Set debug=False for production
